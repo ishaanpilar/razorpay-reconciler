@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Razorpay Settlement Reconciler</title>
+  <meta name="description" content="Reconcile Razorpay settlement payouts against your orders, locally in your browser. No login, no upload." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <div class="brand-row">
+        <div class="logo">₹</div>
+        <div>
+          <h1>Razorpay Settlement Reconciler</h1>
+          <p class="sub">Tie each payout back to its order &amp; flag the exceptions — no more manual VLOOKUP.</p>
+        </div>
+        <span class="privacy">🔒 <b>Runs in your browser.</b>&nbsp;Files never uploaded.</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Step 1: inputs -->
+    <section id="inputs">
+      <div class="drops">
+        <label class="drop" id="drop-settle">
+          <input type="file" accept=".csv" class="hidden" id="file-settle" />
+          <div class="icon">📄</div>
+          <div class="label">Settlement report</div>
+          <div class="hint">Razorpay → Settlements → download report (.csv)</div>
+          <div class="file hidden" id="name-settle"></div>
+        </label>
+
+        <label class="drop" id="drop-orders">
+          <input type="file" accept=".csv" class="hidden" id="file-orders" />
+          <div class="icon">🧾</div>
+          <div class="label">Orders export</div>
+          <div class="hint">WooCommerce / Shopify orders export (.csv)</div>
+          <div class="file hidden" id="name-orders"></div>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="btn-run" disabled>Reconcile</button>
+        <button class="link-btn" id="btn-sample">Load sample data</button>
+        <label class="config">
+          Expected fee rate
+          <input type="number" id="fee-rate" value="2.36" step="0.01" min="0" /> %
+        </label>
+      </div>
+    </section>
+
+    <!-- Step 2: results -->
+    <section id="results" class="hidden">
+      <div class="stats">
+        <div class="card stat"><div class="k">Orders</div><div class="v" id="s-orders">–</div></div>
+        <div class="card stat good"><div class="k">Matched</div><div class="v" id="s-matched">–</div></div>
+        <div class="card stat bad"><div class="k">Exceptions</div><div class="v" id="s-exc">–</div></div>
+        <div class="card stat"><div class="k">Fees + GST</div><div class="v" id="s-fees">–</div></div>
+        <div class="card stat"><div class="k">Net settled</div><div class="v" id="s-net">–</div></div>
+      </div>
+
+      <!-- Payout summary -->
+      <section>
+        <h2 class="sec">Payout summary (by settlement UTR)</h2>
+        <div class="card table-wrap payouts" style="border-radius:12px;border-top:1px solid var(--line)">
+          <table>
+            <thead>
+              <tr>
+                <th>Settlement UTR</th>
+                <th class="num">Orders</th>
+                <th class="num">Gross</th>
+                <th class="num">Fees</th>
+                <th class="num">GST</th>
+                <th class="num">Refunds</th>
+                <th class="num">Adjustments</th>
+                <th class="num">Net payout</th>
+              </tr>
+            </thead>
+            <tbody id="payout-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Order-level detail -->
+      <div class="actions" style="margin-top:24px">
+        <div class="tabs" style="border:none;margin:0">
+          <button class="tab active" data-view="all">All orders <span class="badge" id="b-all">0</span></button>
+          <button class="tab" data-view="exc">Exceptions <span class="badge" id="b-exc">0</span></button>
+          <button class="tab" data-view="unmatched">Unmatched payouts <span class="badge" id="b-un">0</span></button>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn ghost" id="btn-dl-recon">⬇ Reconciled CSV</button>
+          <button class="btn ghost" id="btn-dl-exc">⬇ Exceptions CSV</button>
+        </div>
+      </div>
+
+      <div class="card table-wrap" id="detail-wrap">
+        <table>
+          <thead id="detail-head"></thead>
+          <tbody id="detail-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="foot">
+      Local-first &amp; open. All parsing and matching happen in your browser — nothing is sent to a server.
+      Expected fee rate defaults to Razorpay standard pricing (2% + 18% GST ≈ 2.36%); adjust it to match your plan.
+    </p>
+  </main>
+
+  <script src="js/csv.js"></script>
+  <script src="js/reconcile.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
